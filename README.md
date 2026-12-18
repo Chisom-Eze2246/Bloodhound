@@ -30,7 +30,7 @@ Other commands: `npm run typecheck`, `npm test`, `npm run build`.
 ## Setting up the backend (one time)
 
 1. Create a **new** Supabase project for Bloodhound (don't share one with another app).
-2. In its SQL editor, run `supabase/migrations/20261218000000_init.sql`.
+2. In its SQL editor, run each file in `supabase/migrations/`, oldest first (they're safe to re-run).
 3. Authentication > URL Configuration: set Site URL to your deployed URL and add
    `http://localhost:5173/dashboard` and `https://<your-domain>/dashboard` to Redirect URLs.
 4. Authentication > Providers > Google: turn on, paste a Google OAuth client id and secret
@@ -51,6 +51,8 @@ src/data/guides.ts     cancellation guides (DEMO TEXT, not yet verified)
 src/pages/             Landing, Scan (demo), Dashboard (demo/live), SignIn
 src/components/        TopBar, SubRow, CancelSheet, Pill, Toast, Logo
 supabase/migrations/   SQL to run in Supabase, oldest first
+supabase/functions/_shared/scan/  M2 scan logic: Gmail query, header triage, receipt parsing,
+                       recurrence detection (pure TS, runs in Edge Functions and Vitest)
 prototype/             the original static HTML/CSS/JS demo
 ```
 
@@ -90,6 +92,7 @@ system font stack · max width 960px.
 1. ~~**M0** Static prototype~~ (in `prototype/`)
 2. **M1** App shell: auth, database schema, same design ← here
 3. **M2** Gmail scan: read-only OAuth, receipt search, parser for the top services, recurrence detection
+   (in progress: migration and scan logic done; Edge Functions and UI next)
 4. **M3** Flag engine on real data (rules already tested)
 5. **M4** Cancellation guide library plus public SEO pages (`/cancel/<service>`)
 6. **M5** Privacy: plain-language policy, delete my data, Google security verification for the Gmail scope

@@ -9,29 +9,39 @@ export interface SubscriptionStore {
   setStatus(id: string, status: SubStatus): Promise<void>;
 }
 
-// ---------- Demo: sample data, cancellations remembered in localStorage ----------
-const DEMO_KEY = 'bloodhound-demo-v2';
+// ---------- Demo: sample data, status changes remembered in localStorage ----------
+const DEMO_KEY = 'bloodhound-demo-v3';
+/** v2 stored only a list of cancelled ids. */
+const DEMO_KEY_V2 = 'bloodhound-demo-v2';
 
-function demoCancelled(): string[] {
+/** id -> status, for demo subscriptions that aren't active. */
+export function readDemoStatuses(storage: Pick<Storage, 'getItem'> = localStorage): Record<string, SubStatus> {
+  const out: Record<string, SubStatus> = {};
   try {
-    const raw = JSON.parse(localStorage.getItem(DEMO_KEY) || '[]');
-    return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string') : [];
+    const raw = JSON.parse(storage.getItem(DEMO_KEY) || 'null');
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      for (const [id, st] of Object.entries(raw)) if (st === 'cancelled' || st === 'dismissed') out[id] = st;
+      return out;
+    }
+    const old = JSON.parse(storage.getItem(DEMO_KEY_V2) || '[]');
+    if (Array.isArray(old)) for (const id of old) if (typeof id === 'string') out[id] = 'cancelled';
   } catch {
-    return [];
+    /* corrupt or blocked storage: start fresh */
   }
+  return out;
 }
 
 export const demoStore: SubscriptionStore = {
   async load() {
-    const cancelled = new Set(demoCancelled());
-    return DEMO_SUBSCRIPTIONS.map((s) => ({ ...s, status: cancelled.has(s.id) ? 'cancelled' : 'active' }));
+    const statuses = readDemoStatuses();
+    return DEMO_SUBSCRIPTIONS.map((s) => ({ ...s, status: statuses[s.id] ?? 'active' }));
   },
   async setStatus(id, status) {
-    const set = new Set(demoCancelled());
-    if (status === 'cancelled') set.add(id);
-    else set.delete(id);
+    const statuses = readDemoStatuses();
+    if (status === 'active') delete statuses[id];
+    else statuses[id] = status;
     try {
-      localStorage.setItem(DEMO_KEY, JSON.stringify([...set]));
+      localStorage.setItem(DEMO_KEY, JSON.stringify(statuses));
     } catch {
       /* private mode: the demo just won't remember */
     }
@@ -89,7 +99,8 @@ export const liveStore: SubscriptionStore = {
     if (!supabase) return;
     const { error } = await supabase
       .from('subscriptions')
-      .update({ status, cancelled_at: status === 'cancelled' ? new Date().toISOString() : null })
+      // Dismissing keeps cancelled_at as it was; cancelling stamps it; reactivating clears it.
+      .update(status === 'dismissed' ? { status } : { status, cancelled_at: status === 'cancelled' ? new Date().toISOString() : null })
       .eq('id', id);
     if (error) throw error;
   },

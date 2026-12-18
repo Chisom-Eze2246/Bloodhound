@@ -49,7 +49,7 @@ const perYear = { weekly: 52, monthly: 12, yearly: 1 } as const;
  * Unused or forgotten: the whole cost. Price up only: just the increase.
  */
 export function yearlyWaste(s: Subscription, flags = computeFlags(s)): number {
-  if (s.status === 'cancelled') return 0;
+  if (s.status !== 'active') return 0;
   if (flags.includes('unused') || flags.includes('forgotten')) return monthlyCost(s) * 12;
   if (flags.includes('priceup') && s.avgAmount != null) return (s.amount - s.avgAmount) * perYear[s.cycle];
   return 0;

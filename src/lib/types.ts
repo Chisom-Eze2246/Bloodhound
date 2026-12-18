@@ -1,6 +1,7 @@
 export type Cycle = 'weekly' | 'monthly' | 'yearly';
 export type Flag = 'unused' | 'forgotten' | 'priceup';
-export type SubStatus = 'active' | 'cancelled';
+/** dismissed = the user hid it ("not a subscription"). Rescans never bring it back. */
+export type SubStatus = 'active' | 'cancelled' | 'dismissed';
 
 /** One recurring charge, as the app works with it (DB rows are mapped into this). */
 export interface Subscription {

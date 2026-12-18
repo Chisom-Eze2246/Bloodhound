@@ -14,7 +14,7 @@ const PHASES = [
   'Looking for signs of life (logins, activity)',
 ];
 
-/** Simulated scan for the demo. M2 replaces this with a real Gmail scan for signed-in users. */
+/** Simulated scan for the demo. Signed-in users get the real one in LiveScan. */
 export function Scan() {
   const navigate = useNavigate();
   const [found, setFound] = useState(0);

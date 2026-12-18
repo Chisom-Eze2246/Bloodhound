@@ -7,11 +7,12 @@ subscriptions, shows what they really cost you, and drafts a ready-to-send cance
 
 ## Status: M1 (app shell)
 
-- React + TypeScript + Vite app with real URLs: `/`, `/demo/scan`, `/demo`, `/signin`, `/dashboard`
+- React + TypeScript + Vite app with real URLs: `/`, `/demo/scan`, `/demo`, `/signin`, `/dashboard`, `/scan`
 - **Demo mode** (no account): sample data, simulated scan, full dashboard and cancellation drafts
 - **Accounts** with Supabase: Google sign-in and email sign-in links
 - **Database schema** with row level security (`supabase/migrations/`)
-- Signed-in dashboard reads the user's own subscriptions; with none yet it shows "Connect Gmail (coming soon)"
+- Signed-in dashboard reads the user's own subscriptions, connects Gmail (read-only), runs the live scan
+  (`/scan`), rescans, disconnects, and hides "not a subscription" rows for good
 - Flag rules, money maths, row mapping and drafts covered by unit tests
 
 The original static prototype is kept in `prototype/` for reference.
@@ -76,7 +77,8 @@ src/lib/draft.ts       cancellation email builder
 src/lib/auth.tsx       Supabase auth context (Google, email link)
 src/data/demo.ts       demo subscriptions
 src/data/guides.ts     cancellation guides (DEMO TEXT, not yet verified)
-src/pages/             Landing, Scan (demo), Dashboard (demo/live), SignIn
+src/lib/gmail.ts       browser side of Gmail: connect, scan loop, disconnect (+ tests)
+src/pages/             Landing, Scan (demo), LiveScan, Dashboard (demo/live), SignIn
 src/components/        TopBar, SubRow, CancelSheet, Pill, Toast, Logo
 supabase/migrations/   SQL to run in Supabase, oldest first
 supabase/functions/     Edge Functions: gmail-connect-start, gmail-connect-callback, gmail-scan, gmail-disconnect
@@ -121,7 +123,7 @@ system font stack · max width 960px.
 1. ~~**M0** Static prototype~~ (in `prototype/`)
 2. **M1** App shell: auth, database schema, same design ← here
 3. **M2** Gmail scan: read-only OAuth, receipt search, parser for the top services, recurrence detection
-   (in progress: migration, scan logic and Edge Functions done; dashboard UI next)
+   (built; needs a first run against a real inbox to tune the parsers)
 4. **M3** Flag engine on real data (rules already tested)
 5. **M4** Cancellation guide library plus public SEO pages (`/cancel/<service>`)
 6. **M5** Privacy: plain-language policy, delete my data, Google security verification for the Gmail scope
@@ -131,6 +133,8 @@ system font stack · max width 960px.
 
 ## Known gaps
 
-- No real scan yet (M2). The restricted Gmail scope needs Google's security assessment before public launch.
+- The Gmail scan hasn't run against a real inbox yet: expect parser fixes once it does.
+  The restricted Gmail scope needs Google's security assessment before public launch.
+- Usage evidence is sign-in alerts only, so real accounts rarely get unused/forgotten flags yet.
 - Cancellation guides are demo text and must be verified per service before launch.
 - No privacy policy page, account deletion or payments yet.

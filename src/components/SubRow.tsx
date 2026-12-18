@@ -28,17 +28,21 @@ interface Props {
   sub: Subscription;
   onCancel: (s: Subscription) => void;
   onUndo: (s: Subscription) => void;
+  /** Hide a subscription for good ("not a subscription"). Omit to hide the button. */
+  onHide?: (s: Subscription) => void;
 }
 
-export function SubRow({ sub: s, onCancel, onUndo }: Props) {
-  const flags = computeFlags(s);
+export function SubRow({ sub: s, onCancel, onUndo, onHide }: Props) {
   const cancelled = s.status === 'cancelled';
+  const hidden = s.status === 'dismissed';
+  const flags = hidden ? [] : computeFlags(s);
   const flagged = flags.length > 0 && !cancelled;
   const pct = priceChangePct(s);
-  const why = cancelled ? '' : reason(s);
+  const why = cancelled || hidden ? '' : reason(s);
+  const state = hidden ? 'Hidden' : cancelled ? 'Cancelled' : `Renews ${inDays(s.renewsInDays)}`;
 
   return (
-    <li className={`sub${flagged ? ' is-flagged' : ''}${cancelled ? ' is-cancelled' : ''}`}>
+    <li className={`sub${flagged ? ' is-flagged' : ''}${cancelled ? ' is-cancelled' : ''}${hidden ? ' is-hidden' : ''}`}>
       <div className="sub-logo" style={{ background: s.color }} aria-hidden="true">
         {s.name.charAt(0)}
       </div>
@@ -48,7 +52,7 @@ export function SubRow({ sub: s, onCancel, onUndo }: Props) {
           {cancelled ? <Pill flag="cancelled" /> : flags.map((f) => <Pill key={f} flag={f} extra={f === 'priceup' && pct != null ? `${pct}%` : undefined} />)}
         </div>
         <div className="sub-meta">
-          {[s.plan, s.category, cancelled ? 'Cancelled' : `Renews ${inDays(s.renewsInDays)}`].filter(Boolean).join(' · ')}
+          {[s.plan, s.category, state].filter(Boolean).join(' · ')}
         </div>
         {why && <div className="sub-reason">{why}</div>}
       </div>
@@ -58,14 +62,25 @@ export function SubRow({ sub: s, onCancel, onUndo }: Props) {
         <div className="sub-cycle">{cycleLabel(s)}</div>
       </div>
       <div className="sub-action">
-        {cancelled ? (
+        {hidden ? (
+          <button className="btn btn-ghost btn-sm" aria-label={`Show ${s.name} again`} onClick={() => onUndo(s)}>
+            Unhide
+          </button>
+        ) : cancelled ? (
           <button className="btn btn-ghost btn-sm" onClick={() => onUndo(s)}>
             Undo
           </button>
         ) : (
-          <button className={`btn btn-sm${flagged ? '' : ' btn-ghost'}`} aria-label={`Draft cancellation for ${s.name}`} onClick={() => onCancel(s)}>
-            Cancel it
-          </button>
+          <>
+            <button className={`btn btn-sm${flagged ? '' : ' btn-ghost'}`} aria-label={`Draft cancellation for ${s.name}`} onClick={() => onCancel(s)}>
+              Cancel it
+            </button>
+            {onHide && (
+              <button className="link link-sm" aria-label={`Hide ${s.name}, it's not a subscription`} onClick={() => onHide(s)}>
+                Not a sub?
+              </button>
+            )}
+          </>
         )}
       </div>
     </li>

@@ -244,6 +244,9 @@ p { margin: 0 0 1em; }
 .sub.is-flagged { border-left: 3px solid var(--warn); }
 .sub.is-cancelled { opacity: .55; }
 .sub.is-cancelled .sub-name { text-decoration: line-through; }
+.sub.is-hidden { border-style: dashed; background: transparent; }
+.sub-action { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.link-sm { font-size: .8rem; padding: 2px 4px; }
 .sub-logo {
   width: 44px; height: 44px; border-radius: 12px;
   display: grid; place-items: center; font-weight: 800; font-size: 1.05rem; color: #fff;
@@ -318,6 +321,14 @@ p { margin: 0 0 1em; }
   background: var(--panel2); border: 1px solid var(--border); color: var(--muted); font-size: .92rem;
 }
 .demo-banner strong { color: var(--text); }
+.inbox-bar.is-warn { border-color: rgba(251,191,36,.45); color: var(--text); }
+.inbox-confirm { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--text); }
+.inbox-foot { margin-top: 18px; }
+.promise { text-align: left; margin: 28px auto 0; padding: 20px 22px; max-width: 520px; }
+.promise .hint { margin: 14px 0 0; }
+.hero-buttons .auth-error { flex-basis: 100%; margin: 0; }
+.progress-indeterminate .progress-fill { width: 35%; animation: slide 1.4s ease-in-out infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
 
 .auth { display: grid; place-items: center; padding: 64px 20px; }
 .auth-card { width: 100%; max-width: 420px; padding: 32px 28px; text-align: center; display: grid; gap: 14px; }
@@ -346,7 +357,8 @@ p { margin: 0 0 1em; }
   .sub { grid-template-columns: 40px 1fr auto; }
   .sub-logo { width: 40px; height: 40px; }
   .sub-action { grid-column: 1 / -1; }
-  .sub-action .btn { width: 100%; }
+  .sub-action { flex-direction: row; align-items: center; gap: 10px; }
+  .sub-action .btn { flex: 1; }
   .modal-backdrop { place-items: end center; padding: 0; }
   .modal { border-radius: 20px 20px 0 0; max-height: 92vh; }
   .modal-actions .btn { flex: 1; }

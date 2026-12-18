@@ -39,6 +39,34 @@ Other commands: `npm run typecheck`, `npm test`, `npm run build`.
 5. Copy `.env.example` to `.env` and fill in the project URL and publishable (anon) key.
    On Vercel, add the same two variables and redeploy.
 
+### Gmail scan (Edge Functions)
+
+1. Google Cloud Console, same project as the sign-in client is fine:
+   - APIs & Services > Library: enable the **Gmail API**.
+   - OAuth consent screen > Data access: add `.../auth/gmail.readonly`. Add yourself under Test users
+     (up to 100 until Google's security assessment, M5).
+   - Credentials > your OAuth client > Authorized redirect URIs: add
+     `https://<project-ref>.supabase.co/functions/v1/gmail-connect-callback`.
+2. Set the function secrets and deploy (from the repo root):
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <project-ref>
+   npx supabase secrets set GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... APP_URL=https://<your-domain>
+   npx supabase secrets set TOKEN_ENC_KEY=$(openssl rand -base64 32)
+   npx supabase functions deploy
+   ```
+
+   `ALLOWED_ORIGINS` (optional, comma separated) lets other origins call the functions,
+   e.g. `http://localhost:5173` for local dev. Keep `TOKEN_ENC_KEY` safe: losing it means everyone reconnects Gmail.
+
+| Function | Who calls it | What it does |
+|---|---|---|
+| `gmail-connect-start` | signed-in app | Returns Google's consent URL (read-only Gmail, PKCE) |
+| `gmail-connect-callback` | Google | Saves the encrypted refresh token, redirects to `/dashboard?gmail=connected` |
+| `gmail-scan` | signed-in app, in a loop | Reads one page of mail per call; on the last page rebuilds subscriptions |
+| `gmail-disconnect` | signed-in app | Revokes access at Google and deletes the token. Found subscriptions stay |
+
 ## Project layout
 
 ```
@@ -51,6 +79,7 @@ src/data/guides.ts     cancellation guides (DEMO TEXT, not yet verified)
 src/pages/             Landing, Scan (demo), Dashboard (demo/live), SignIn
 src/components/        TopBar, SubRow, CancelSheet, Pill, Toast, Logo
 supabase/migrations/   SQL to run in Supabase, oldest first
+supabase/functions/     Edge Functions: gmail-connect-start, gmail-connect-callback, gmail-scan, gmail-disconnect
 supabase/functions/_shared/scan/  M2 scan logic: Gmail query, header triage, receipt parsing,
                        recurrence detection (pure TS, runs in Edge Functions and Vitest)
 prototype/             the original static HTML/CSS/JS demo
@@ -92,7 +121,7 @@ system font stack · max width 960px.
 1. ~~**M0** Static prototype~~ (in `prototype/`)
 2. **M1** App shell: auth, database schema, same design ← here
 3. **M2** Gmail scan: read-only OAuth, receipt search, parser for the top services, recurrence detection
-   (in progress: migration and scan logic done; Edge Functions and UI next)
+   (in progress: migration, scan logic and Edge Functions done; dashboard UI next)
 4. **M3** Flag engine on real data (rules already tested)
 5. **M4** Cancellation guide library plus public SEO pages (`/cancel/<service>`)
 6. **M5** Privacy: plain-language policy, delete my data, Google security verification for the Gmail scope

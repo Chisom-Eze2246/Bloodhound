@@ -21,6 +21,8 @@ run Bloodhound queries or migrations against it.
 - `src/lib/flags.ts`: the product rules. Change thresholds only in `RULES`, and update tests.
 - `src/lib/store.ts`: `demoStore` (localStorage) and `liveStore` (Supabase) behind one interface.
 - `src/data/guides.ts`: cancellation guides. Demo text until each is verified.
+- `supabase/functions/`: Gmail Edge Functions (Deno). Pure logic in `_shared/` is tested with Vitest;
+  `_shared/runtime.ts` and `connection.ts` are Deno-only (check with `deno check`).
 - `supabase/migrations/`: SQL, run in the Supabase SQL editor, oldest first, idempotent.
 - `prototype/`: original static demo, reference only. Don't edit.
 

@@ -15,5 +15,6 @@
     "allowImportingTsExtensions": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "supabase/functions/_shared/scan"]
+  "include": ["src", "supabase/functions/_shared"],
+  "exclude": ["supabase/functions/_shared/runtime.ts", "supabase/functions/_shared/connection.ts"]
 }

@@ -1,0 +1,16 @@
+# Supabase CLI settings for Bloodhound's Edge Functions.
+# Link to Bloodhound's OWN project with: npx supabase link --project-ref <your-ref>
+
+[functions.gmail-connect-start]
+verify_jwt = true
+
+# Google redirects the browser here with no Supabase session. The one-time OAuth state
+# (saved by gmail-connect-start) identifies the user instead.
+[functions.gmail-connect-callback]
+verify_jwt = false
+
+[functions.gmail-scan]
+verify_jwt = true
+
+[functions.gmail-disconnect]
+verify_jwt = true
